@@ -70,8 +70,7 @@ public class PropertyDetailFrame extends JFrame {
         footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(220, 220, 220)));
 
         JButton openBtn = new JButton("Open Listing in Browser");
-        openBtn.setBackground(new Color(0, 120, 200));
-        openBtn.setForeground(Color.WHITE);
+        openBtn.setForeground(new Color(0, 100, 180));
         openBtn.setFocusPainted(false);
         openBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         openBtn.setFont(new Font("SansSerif", Font.BOLD, 13));
