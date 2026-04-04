@@ -25,8 +25,10 @@ public class ZillowSearchGui extends JFrame {
     private JProgressBar progressBar;
 
     private static final String[] COLUMNS = {
-        "Address", "City", "State", "Price", "Beds", "Baths", "Sq Ft", "Type", "Days Listed", "Status"
+        "Address", "City", "State", "Price", "Price Change", "Beds", "Baths", "Sq Ft", "Type", "Days Listed", "Status"
     };
+    // Column index of "Price Change" — used for color-coding
+    private static final int COL_PRICE_CHANGE = 4;
 
     private List<Property> currentProperties;
     private int currentPage = 1;
@@ -147,7 +149,7 @@ public class ZillowSearchGui extends JFrame {
         resultsTable.setFillsViewportHeight(true);
         resultsTable.setGridColor(new Color(220, 220, 220));
 
-        // Alternate row colors with right-aligned numeric columns
+        // Alternate row colors, right-align numerics, color-code price change column
         resultsTable.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value,
@@ -156,10 +158,24 @@ public class ZillowSearchGui extends JFrame {
                 if (!isSelected) {
                     c.setBackground(row % 2 == 0 ? Color.WHITE : new Color(245, 248, 255));
                 }
-                if (column == 3 || column == 4 || column == 5 || column == 6 || column == 8) {
+                // Right-align: Price(3), Beds(5), Baths(6), SqFt(7), DaysListed(9)
+                if (column == 3 || column == 5 || column == 6 || column == 7 || column == 9) {
                     setHorizontalAlignment(SwingConstants.RIGHT);
                 } else {
                     setHorizontalAlignment(SwingConstants.LEFT);
+                }
+                // Color-code the Price Change column
+                if (column == COL_PRICE_CHANGE && !isSelected) {
+                    String text = value == null ? "" : value.toString();
+                    if (text.startsWith("\u2193")) {           // down arrow = price drop
+                        setForeground(new Color(0, 150, 60));
+                    } else if (text.startsWith("\u2191")) {    // up arrow = price increase
+                        setForeground(new Color(200, 30, 30));
+                    } else {
+                        setForeground(Color.GRAY);
+                    }
+                } else {
+                    setForeground(isSelected ? table.getSelectionForeground() : Color.BLACK);
                 }
                 return c;
             }
@@ -271,6 +287,7 @@ public class ZillowSearchGui extends JFrame {
                 p.getCity(),
                 p.getState(),
                 p.getFormattedPrice(),
+                p.getFormattedPriceChange(),
                 p.getBeds() > 0 ? p.getBeds() : "—",
                 p.getBaths() > 0 ? String.format("%.1f", p.getBaths()) : "—",
                 p.getArea() > 0 ? String.format("%.0f", p.getArea()) : "—",
