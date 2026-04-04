@@ -115,6 +115,11 @@ public class ZillowApiClient {
                 }
             }
 
+            // DEBUG: print raw JSON for any property that has a price change so we can find the date field name
+            if (priceChange != 0) {
+                System.out.println("[DEBUG price change node] " + node.toPrettyString());
+            }
+
             LocalDate priceChangeDate = null;
             for (String field : new String[]{"priceChangedDate", "datePriceChanged", "price_changed_date", "priceChangeDate"}) {
                 JsonNode n = node.path(field);
