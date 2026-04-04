@@ -181,14 +181,15 @@ public class ZillowSearchGui extends JFrame {
             }
         });
 
-        // Double-click opens listing in browser
+        // Double-click opens property detail window
         resultsTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2 && currentProperties != null) {
                     int row = resultsTable.getSelectedRow();
                     if (row >= 0 && row < currentProperties.size()) {
-                        openUrl(currentProperties.get(row).getUrl());
+                        PropertyDetailFrame detail = new PropertyDetailFrame(currentProperties.get(row));
+                        detail.setVisible(true);
                     }
                 }
             }
