@@ -12,7 +12,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -116,39 +115,35 @@ public class ZillowApiClient {
                 }
             }
 
-            int priceChangeDays = -1;
+            LocalDate priceChangeDate = null;
             for (String field : new String[]{"priceChangedDate", "datePriceChanged", "price_changed_date", "priceChangeDate"}) {
                 JsonNode n = node.path(field);
                 if (!n.isMissingNode() && !n.isNull() && !n.asText("").isEmpty()) {
-                    priceChangeDays = parseDaysAgo(n.asText(""));
+                    priceChangeDate = parseDate(n.asText(""));
                     break;
                 }
             }
 
             return new Property(id, url, homeType, status, price, beds, baths,
-                    area, daysOnZillow, street, city, state, zipcode, priceChange, priceChangeDays);
+                    area, daysOnZillow, street, city, state, zipcode, priceChange, priceChangeDate);
         } catch (Exception e) {
             return null;
         }
     }
 
-    /** Parses a date string (ISO yyyy-MM-dd or epoch ms) and returns days since that date. */
-    private int parseDaysAgo(String dateStr) {
+    /** Parses a date string (ISO yyyy-MM-dd or epoch ms) into a LocalDate, or null if unparseable. */
+    private LocalDate parseDate(String dateStr) {
         try {
-            // Epoch milliseconds
             long epochMs = Long.parseLong(dateStr);
-            LocalDate then = LocalDate.ofEpochDay(epochMs / 86_400_000L);
-            return (int) ChronoUnit.DAYS.between(then, LocalDate.now());
+            return LocalDate.ofEpochDay(epochMs / 86_400_000L);
         } catch (NumberFormatException ignored) { }
-        // Try ISO date formats
         for (String pattern : new String[]{"yyyy-MM-dd", "MM/dd/yyyy", "yyyy/MM/dd"}) {
             try {
-                LocalDate then = LocalDate.parse(dateStr.substring(0, Math.min(dateStr.length(), 10)),
+                return LocalDate.parse(dateStr.substring(0, Math.min(dateStr.length(), 10)),
                         DateTimeFormatter.ofPattern(pattern));
-                return (int) ChronoUnit.DAYS.between(then, LocalDate.now());
             } catch (Exception ignored) { }
         }
-        return -1;
+        return null;
     }
 
     public static class SearchResult {
